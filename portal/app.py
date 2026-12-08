@@ -113,6 +113,7 @@ def logout():
     return redirect(url_for("login"))
 
 @app.route("/healthz")
+@app.route("/health")  # Cloud Run's front end answers /healthz itself, so the smoke tests use /health
 def healthz():
     return {"status": "ok", "host": HOST, "target": TARGET}
 
