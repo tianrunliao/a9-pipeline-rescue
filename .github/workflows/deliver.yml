@@ -128,7 +128,7 @@ jobs:
       contents: read
       id-token: write
     environment:
-      name: prod
+      name: production
       url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: google-github-actions/auth@v2
@@ -147,16 +147,13 @@ jobs:
           echo "url=$(gcloud run services describe "$SVC" --region "$REGION" --format='value(status.url)')" >> "$GITHUB_OUTPUT"
       - name: Smoke test
         run: |
-          curl -fsS "${{ steps.deploy.outputs.url }}/health"
+          curl -fsS "${{ steps.deploy.outputs.url }}/healthz"
           echo "### Prod: ${{ steps.deploy.outputs.url }}  (approved by a reviewer, smoke test passed)" >> "$GITHUB_STEP_SUMMARY"
 
   release:
     name: Release
     needs: deploy-prod
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - name: Cut a release with notes generated from merged PRs
